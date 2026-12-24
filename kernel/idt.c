@@ -3,6 +3,11 @@
 #include "isr.h"
 #include "pit.h"
 #include "kprintf.h"
+#include "vmm.h"
+#include "syscall.h"
+
+#define ISR_VECTOR_PAGE_FAULT 14
+#define ISR_VECTOR_SYSCALL    0x80
 
 struct idt_entry {
     uint16_t offset_low;
@@ -26,8 +31,9 @@ extern void idt_flush(uint64_t idt_ptr_addr);
 extern void idt_stub(void);
 extern void irq0_stub(void);
 extern void irq1_stub(void);
+extern void irq12_stub(void);
+extern void isr128(void);
 
-// 1. Declare Assembly ISR stubs
 extern void isr0(void);  extern void isr1(void);  extern void isr2(void);  extern void isr3(void);
 extern void isr4(void);  extern void isr5(void);  extern void isr6(void);  extern void isr7(void);
 extern void isr8(void);  extern void isr9(void);  extern void isr10(void); extern void isr11(void);
@@ -46,6 +52,7 @@ static void (*isr_stub_table[32])(void) = {
 
 void idt_set_gate(int vector, uint64_t handler, uint16_t selector, uint8_t type_attr)
 {
+
     idt[vector].offset_low  = (uint16_t)(handler & 0xFFFF);
     idt[vector].offset_mid  = (uint16_t)((handler >> 16) & 0xFFFF);
     idt[vector].offset_high = (uint32_t)((handler >> 32) & 0xFFFFFFFF);
@@ -55,7 +62,6 @@ void idt_set_gate(int vector, uint64_t handler, uint16_t selector, uint8_t type_
     idt[vector].reserved    = 0;
 }
 
-// 2. Define isr_install (loads all 32 exception gates into IDT)
 void isr_install(void)
 {
     for (int i = 0; i < 32; i++) {
@@ -63,10 +69,21 @@ void isr_install(void)
     }
 }
 
-// 3. Define C handler called by isr_common in isr.asm
 void isr_handler(isr_frame_t *frame)
 {
-    kprintf("CPU Exception %d | Error Code: 0x%x | RIP: 0x%x\n", 
+    if (frame->int_no == ISR_VECTOR_PAGE_FAULT) {
+        vmm_page_fault(frame->err_code);
+
+        return;
+    }
+
+    if (frame->int_no == ISR_VECTOR_SYSCALL) {
+
+        syscall_handler(frame);
+        return;
+    }
+
+    kprintf("CPU Exception %d | Error Code: 0x%x | RIP: 0x%x\n",
             frame->int_no, frame->err_code, frame->rip);
 
     for (;;) {
@@ -87,6 +104,10 @@ void idt_init(void)
 
     idt_set_gate(0x20, (uint64_t)irq0_stub, 0x08, 0x8E);
     idt_set_gate(0x21, (uint64_t)irq1_stub, 0x08, 0x8E);
+
+    idt_set_gate(0x2C, (uint64_t)irq12_stub, 0x08, 0x8E);
+
+    idt_set_gate(ISR_VECTOR_SYSCALL, (uint64_t)isr128, 0x08, 0xEE);
 
     idt_flush((uint64_t)&idtp);
 }

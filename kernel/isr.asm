@@ -2,11 +2,13 @@ BITS 64
 section .text
 
 extern keyboard_handler
-extern pit_handler
+extern mouse_handler
 extern isr_handler
+extern schedule
 global irq0_stub
 global irq1_stub
-
+global irq12_stub
+global isr128
 
 %macro ISR_NOERR 1
 global isr%1
@@ -56,7 +58,13 @@ ISR_ERR   29
 ISR_ERR   30
 ISR_NOERR 31
 
+isr128:
+    push qword 0
+    push qword 0x80
+    jmp isr_common
+
 isr_common:
+
     push rax
     push rbx
     push rcx
@@ -92,10 +100,11 @@ isr_common:
     pop rbx
     pop rax
 
-    add rsp, 16 
+    add rsp, 16
     iretq
 
 irq0_stub:
+
     push rax
     push rbx
     push rcx
@@ -112,7 +121,9 @@ irq0_stub:
     push r14
     push r15
 
-    call pit_handler
+    mov rdi, rsp
+    call schedule
+    mov rsp, rax
 
     pop r15
     pop r14
@@ -132,8 +143,8 @@ irq0_stub:
 
     iretq
 
-
 irq1_stub:
+
     push rax
     push rbx
     push rcx
@@ -151,6 +162,44 @@ irq1_stub:
     push r15
 
     call keyboard_handler
+
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop r11
+    pop r10
+    pop r9
+    pop r8
+    pop rbp
+    pop rdi
+    pop rsi
+    pop rdx
+    pop rcx
+    pop rbx
+    pop rax
+
+    iretq
+
+irq12_stub:
+
+    push rax
+    push rbx
+    push rcx
+    push rdx
+    push rsi
+    push rdi
+    push rbp
+    push r8
+    push r9
+    push r10
+    push r11
+    push r12
+    push r13
+    push r14
+    push r15
+
+    call mouse_handler
 
     pop r15
     pop r14

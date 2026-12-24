@@ -9,11 +9,22 @@ typedef struct {
 
 static inline void cpuid(uint32_t leaf, uint32_t subleaf, cpuid_regs_t *out)
 {
+    uint32_t eax = leaf;
+    uint32_t ebx = 0;
+    uint32_t ecx = subleaf;
+    uint32_t edx = 0;
+
     __asm__ volatile (
         "cpuid"
-        : "=a"(out->eax), "=b"(out->ebx), "=c"(out->ecx), "=d"(out->edx)
-        : "a"(leaf), "c"(subleaf)
+        : "=a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx)
+        : "0"(eax), "2"(ecx)
+        : "memory"
     );
+
+    out->eax = eax;
+    out->ebx = ebx;
+    out->ecx = ecx;
+    out->edx = edx;
 }
 
 void cpu_get_vendor(char vendor[13]);

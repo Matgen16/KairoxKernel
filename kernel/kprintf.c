@@ -23,6 +23,7 @@ static void print_uint(unsigned long value, unsigned base, int uppercase) {
 }
 
 static void print_int(long value) {
+
     if (value < 0) {
         tty_putchar('-');
         print_uint((unsigned long)(-value), 10, 0);
@@ -65,9 +66,11 @@ void kprintf(const char *fmt, ...) {
                 tty_putchar('%');
                 break;
             case '\0':
+
                 va_end(args);
                 return;
             default:
+
                 tty_putchar('%');
                 tty_putchar(fmt[i]);
                 break;
