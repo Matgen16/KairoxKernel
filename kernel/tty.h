@@ -30,9 +30,20 @@ enum vga_color {
 void tty_init(void);
 void tty_putchar(char c);
 void tty_print(const char *str);
+void tty_write(const char *buf, size_t len);
 void tty_scroll(void);
 void tty_update_cursor(void);
 void tty_set_color(enum vga_color fg, enum vga_color bg);
 void tty_enable_cursor(uint8_t cursor_start, uint8_t cursor_end);
+
+void tty_set_deferred(int on);
+
+void tty_set_sink(int (*fn)(char c));
+int  tty_deferred(void);
+
+size_t tty_cols(void);
+size_t tty_rows(void);
+
+void tty_fb_map(void);
 
 #endif

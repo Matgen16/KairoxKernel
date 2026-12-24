@@ -19,6 +19,7 @@ void cpu_get_brand(char brand[49])
     cpuid(0x80000000, 0, &r);
 
     if (r.eax < 0x80000004) {
+
         brand[0] = '\0';
         return;
     }
@@ -36,7 +37,6 @@ void cpu_get_brand(char brand[49])
 
     brand[48] = '\0';
 
-    /* Brand strings are padded with leading spaces; trim them. */
     size_t start = 0;
     while (brand[start] == ' ') {
         start++;
@@ -74,13 +74,13 @@ int cpu_core_count(void)
     cpuid(0, 0, &r);
     uint32_t max_leaf = r.eax;
 
-    if (vendor[0] == 'G') { /* "GenuineIntel" */
+    if (vendor[0] == 'G') {
         if (max_leaf >= 4) {
             cpuid(4, 0, &r);
             int cores = (int)((r.eax >> 26) & 0x3F) + 1;
             return cores > 0 ? cores : 1;
         }
-    } else { /* AMD and most others expose this extended leaf */
+    } else {
         cpuid(0x80000000, 0, &r);
         uint32_t max_ext = r.eax;
         if (max_ext >= 0x80000008) {

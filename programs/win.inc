@@ -1,0 +1,79 @@
+SYS_EXIT        equ 1
+SYS_WIN_CREATE  equ 11
+SYS_WIN_PUT     equ 12
+SYS_WIN_FLUSH   equ 13
+SYS_WIN_TAG     equ 14
+SYS_WIN_SIZE    equ 15
+SYS_EVENT_WAIT  equ 16
+SYS_EVENT_POLL  equ 17
+SYS_WIN_CLOSE   equ 18
+
+EV_TYPE   equ 0
+EV_WIN    equ 4
+EV_X      equ 8
+EV_Y      equ 12
+EV_MODS   equ 16
+EV_PRESSED equ 17
+EV_REPEAT equ 18
+EV_TEXT   equ 19
+EV_KIND   equ 20
+EV_BUTTONS equ 21
+EV_CHANGED equ 22
+EV_WHEEL  equ 23
+EV_TAG    equ 24
+EV_TAGTYPE equ 28
+EV_SIZE   equ 32
+
+WIN_EV_KEY    equ 1
+WIN_EV_MOUSE  equ 2
+WIN_EV_RESIZE equ 3
+WIN_EV_FOCUS  equ 4
+WIN_EV_CLOSE  equ 5
+
+MOUSE_EV_MOVE   equ 0
+MOUSE_EV_BUTTON equ 1
+MOUSE_EV_WHEEL  equ 2
+MOUSE_BTN_LEFT  equ 1
+MOUSE_BTN_RIGHT equ 2
+
+PUT_ROW equ 0
+PUT_COL equ 4
+PUT_FG  equ 8
+PUT_BG  equ 12
+PUT_STYLE equ 16
+PUT_FLAGS equ 20
+PUT_LEN equ 24
+PUT_HEIGHT equ 28
+PUT_TEXT equ 32
+PUT_SIZE equ 40
+WIN_PUT_TEXT  equ 0
+WIN_PUT_CELLS equ 1
+WIN_PUT_FILL  equ 2
+STYLE_BOLD      equ 1
+STYLE_UNDERLINE equ 2
+STYLE_REVERSE   equ 4
+
+TAG_ROW equ 0
+TAG_COL equ 4
+TAG_LEN equ 8
+TAG_TYPE equ 12
+TAG_ID  equ 16
+TAG_FLAGS equ 20
+TAG_VLEN equ 24
+TAG_VALUE equ 32
+TAG_SIZE equ 40
+WIN_TAG_PATH   equ 1
+WIN_TAG_CUSTOM equ 7
+
+SZ_COLS equ 0
+SZ_ROWS equ 4
+SZ_CELLW equ 8
+SZ_CELLH equ 12
+SZ_X equ 16
+SZ_Y equ 20
+SZ_FOCUSED equ 24
+
+KEY_ESC   equ 27
+KEY_ENTER equ 10
+KEY_UP    equ 0x110
+KEY_DOWN  equ 0x111

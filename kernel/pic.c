@@ -41,6 +41,7 @@ void pic_remap(uint8_t offset1, uint8_t offset2) {
 }
 
 void pic_unmask_irq(uint8_t irq) {
+
     uint16_t port = (irq < 8) ? PIC1_DATA : PIC2_DATA;
     if (irq >= 8) irq -= 8;
 
@@ -49,6 +50,7 @@ void pic_unmask_irq(uint8_t irq) {
 }
 
 void pic_send_eoi(uint8_t irq) {
+
     if (irq >= 8) {
         outb(PIC2_COMMAND, 0x20);
     }

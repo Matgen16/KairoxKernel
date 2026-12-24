@@ -45,6 +45,7 @@ uint64_t pit_get_ticks(void)
 
 uint64_t pit_get_millis(void)
 {
+
     return (ticks * 1000ULL) / configured_freq_hz;
 }
 
@@ -52,6 +53,7 @@ void pit_sleep_ms(uint32_t ms)
 {
     uint64_t target = pit_get_millis() + ms;
     while (pit_get_millis() < target) {
+
         __asm__ volatile ("sti; hlt");
     }
 }

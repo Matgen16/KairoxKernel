@@ -5,7 +5,7 @@
 
 #define PMM_FRAME_SIZE 4096u
 
-void pmm_init(uint32_t multiboot_ptr);
+void pmm_init(void);
 
 void *pmm_alloc_frame(void);
 
